@@ -39,7 +39,7 @@ class Sync extends Utility
      */
     public static function iconPath(): ?string
     {
-        return Craft::getAlias('@vendor') . '/craftcms/shopify/src/icon-mask.svg';
+        return Craft::getAlias('@vendor') . '/supercool/shopify/src/icon-mask.svg';
     }
 
     /**

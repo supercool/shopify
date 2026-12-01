@@ -111,7 +111,7 @@ class ProductQuery extends ElementQuery
     /**
      * Narrows the query results based on the Shopify product ID
      */
-    public function shopifyId(mixed $value): ProductQuery
+    public function shopifyId(mixed $value): static
     {
         $this->shopifyId = $value;
         return $this;
@@ -146,7 +146,7 @@ class ProductQuery extends ElementQuery
      *     ->all();
      * ```
      */
-    public function status(array|string|null $value): ProductQuery
+    public function status(array|string|null $value): static
     {
         parent::status($value);
         return $this;

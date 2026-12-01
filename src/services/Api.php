@@ -111,7 +111,7 @@ class Api extends Component
     {
         $variants = $this->get("products/{$id}/variants");
 
-        return $variants['variants'];
+        return $variants['variants'] ?? [];
     }
 
     /**
@@ -181,20 +181,19 @@ class Api extends Component
             ($apiKey = App::parseEnv($pluginSettings->apiKey)) &&
             ($apiSecretKey = App::parseEnv($pluginSettings->apiSecretKey))
         ) {
-            /** @var MonologTarget $webLogTarget */
-            $webLogTarget = Craft::$app->getLog()->targets['web'];
+            $logTarget = Craft::$app->getLog()->targets['web'] ?? Craft::$app->getLog()->targets[array_key_first(Craft::$app->getLog()->targets)] ?? null;
+            $logger = $logTarget instanceof MonologTarget ? $logTarget->getLogger() : null;
+            $isConsole = Craft::$app->getRequest()->getIsConsoleRequest();
 
             Context::initialize(
                 apiKey: $apiKey,
                 apiSecretKey: $apiSecretKey,
                 scopes: ['write_products', 'read_products', 'read_inventory'],
-                // This `hostName` is different from the `shop` value used when creating a Session!
-                // Shopify wants a name for the host/environment that is initiating the connection.
-                hostName: !Craft::$app->request->isConsoleRequest ? Craft::$app->getRequest()->getHostName() : 'localhost',
+                hostName: !$isConsole ? Craft::$app->getRequest()->getHostName() : 'localhost',
                 sessionStorage: new FileSessionStorage(Craft::$app->getPath()->getStoragePath() . DIRECTORY_SEPARATOR . 'shopify_api_sessions'),
                 apiVersion: self::SHOPIFY_API_VERSION,
                 isEmbeddedApp: false,
-                logger: $webLogTarget->getLogger()
+                logger: $logger
             );
 
             $hostName = App::parseEnv($pluginSettings->hostName);
